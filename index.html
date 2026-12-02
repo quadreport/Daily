@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Daily Report Entry</title>
+    <style>
+      body { font-family: Arial, sans-serif; padding: 16px; max-width: 480px; margin: 0 auto; background: #f8f9fa; }
+      form { background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 6px rgba(0,0,0,0.1); }
+      h2 { margin-top: 0; font-size: 18px; color: #202124; }
+      label { display: block; margin-top: 12px; font-weight: bold; font-size: 13px; color: #3c4043; }
+      .optional-tag { font-weight: normal; color: #757575; font-size: 12px; }
+      input, select, textarea { width: 100%; padding: 8px; margin-top: 4px; box-sizing: border-box; border: 1px solid #dadce0; border-radius: 4px; font-size: 14px; }
+
+      #reportBodyGroup, #statusGroup { display: none; }
+
+      .unlock-btn { margin-top: 12px; width: 100%; padding: 10px; background: #3c4043; color: white; border: none; border-radius: 4px; cursor: pointer; font-weight: bold; font-size: 14px; }
+      .unlock-btn:hover { background: #202124; }
+      .unlock-btn:disabled { background: #9aa0a6; cursor: not-allowed; }
+
+      .auth-msg { margin-top: 8px; font-size: 12px; min-height: 16px; }
+      .auth-msg.error { color: #d93025; }
+      .auth-msg.ok { color: #188038; }
+
+      .divider { border: none; border-top: 1px solid #e8eaed; margin: 16px 0 4px; }
+
+      .time-box { display: flex; align-items: center; margin-top: 4px; padding: 3px 4px 3px 10px; border: 1px solid #dadce0; border-radius: 4px; background: #fff; box-sizing: border-box; }
+      .time-box:focus-within { border-color: #1a73e8; }
+      .time-box input[type="time"] { border: none; padding: 4px 2px; margin-top: 0; flex: 1; font-size: 14px; background: transparent; outline: none; }
+      .time-box input[type="time"]:disabled { color: #9aa0a6; }
+
+      .checkout-row { display: flex; align-items: center; gap: 8px; margin-top: 4px; }
+      .checkout-row input[type="checkbox"] { width: 18px; height: 18px; margin: 0; flex: none; }
+      .checkout-row .time-box { flex: 1; margin-top: 0; }
+
+      .submit-btn { margin-top: 18px; width: 100%; padding: 12px; background: #1a73e8; color: white; border: none; border-radius: 4px; cursor: pointer; font-weight: bold; font-size: 15px; }
+      .submit-btn:hover { background: #1557b0; }
+      .submit-btn:disabled { background: #9aa0a6; cursor: not-allowed; }
+
+      .blackout-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.88); color: #fff; z-index: 9999; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 24px; }
+      .blackout-overlay.active { display: flex; }
+      .blackout-box { max-width: 380px; background: #141414; border: 1px solid #333; border-radius: 8px; padding: 24px; }
+      .blackout-box p { margin: 10px 0; font-size: 14px; color: #e8eaed; }
+      .doc-link { display: inline-block; margin-top: 12px; padding: 10px 16px; background: #1a73e8; color: #fff; text-decoration: none; border-radius: 4px; font-weight: bold; font-size: 14px; }
+      .doc-link:hover { background: #1557b0; }
+      .refresh-note { margin-top: 14px; font-size: 12px; color: #9aa0a6; }
+    </style>
+  </head>
+  <body>
+    <form id="entryForm">
+      <h2>Daily Report Entry</h2>
+
+      <label>Name:</label>
+      <select id="name" required>
+        <option value="Abdullah">Abdullah</option>
+        <option value="Umair">Umair</option>
+        <option value="Muhammad Abdul Ahad">Muhammad Abdul Ahad</option>
+        <option value="Abdul Ahad Imran">Abdul Ahad Imran</option>
+        <option value="Ahmad Tariq">Ahmad Tariq</option>
+        <option value="Talha">Talha</option>
+        <option value="Rameez">Rameez</option>
+      </select>
+
+      <label>4-Digit Password:</label>
+      <input type="password" id="password" maxlength="4" minlength="4" pattern="\d{4}" inputmode="numeric" placeholder="Enter 4-digit PIN" autocomplete="off" required>
+
+      <button type="button" id="unlockBtn" class="unlock-btn">Unlock Form</button>
+      <div id="authMsg" class="auth-msg"></div>
+
+      <div id="reportBodyGroup">
+        <hr class="divider">
+
+        <label>Date:</label>
+        <input type="date" id="date" required>
+
+        <label>Check in time:</label>
+        <div class="time-box"><input type="time" id="checkInClock" value="09:30" required></div>
+
+        <label>Check out time: <span class="optional-tag">(Tick the box to add a check out time)</span></label>
+        <div class="checkout-row">
+          <input type="checkbox" id="checkOutEnable">
+          <div class="time-box"><input type="time" id="checkOutClock" value="18:00" disabled></div>
+        </div>
+
+        <label>Tasks: <span class="optional-tag">(Leave empty if no task today)</span></label>
+        <input type="text" id="tasksInput" placeholder="Type your tasks...">
+
+        <div id="statusGroup">
+          <label>Status:</label>
+          <select id="status">
+            <option value="" disabled selected>Select task status</option>
+            <option value="Not started">Not started</option>
+            <option value="Pending">Pending</option>
+            <option value="Almost completed">Almost completed</option>
+            <option value="Completed">Completed</option>
+          </select>
+        </div>
+
+        <label>Detailed Report:</label>
+        <textarea id="report" rows="4" required></textarea>
+
+        <button type="submit" id="submitBtn" class="submit-btn">Add to Doc</button>
+      </div>
+    </form>
+
+    <div id="blackoutOverlay" class="blackout-overlay">
+      <div class="blackout-box">
+        <h2 id="overlayTitle" style="color:#fff;">Entry Submitted</h2>
+        <p id="overlayMsg">Your report has been added.</p>
+        <a id="viewDocLink" class="doc-link"
+           href="https://docs.google.com/document/d/1LotYHtQ9xTxkLovw3vO63rZOcy9uz5iFcYyrF5EFPXE/view"
+           target="_blank" rel="noopener noreferrer">View Google Doc</a>
+        <p class="refresh-note">Refresh the page to submit another entry.</p>
+      </div>
+    </div>
+
+    <script>
+      const SCRIPT_URL = 'PASTE_WEB_APP_EXEC_URL_HERE';
+      const NO_TASK = 'No task today';
+      let isUnlocked = false;
+      let verifiedPin = '';
+
+      function setToday() {
+        const now = new Date();
+        const y = now.getFullYear();
+        const m = String(now.getMonth() + 1).padStart(2, '0');
+        const d = String(now.getDate()).padStart(2, '0');
+        document.getElementById('date').value = y + '-' + m + '-' + d;
+      }
+
+      function lockReportFields(message, isError) {
+        isUnlocked = false;
+        verifiedPin = '';
+        document.getElementById('reportBodyGroup').style.display = 'none';
+        const msgEl = document.getElementById('authMsg');
+        msgEl.textContent = message || '';
+        msgEl.className = 'auth-msg' + (message ? (isError ? ' error' : ' ok') : '');
+      }
+
+      function syncCheckout() {
+        const on = document.getElementById('checkOutEnable').checked;
+        const clock = document.getElementById('checkOutClock');
+        clock.disabled = !on;
+        clock.required = on;
+      }
+
+      function syncStatus() {
+        const hasTask = document.getElementById('tasksInput').value.trim().length > 0;
+        const group = document.getElementById('statusGroup');
+        const status = document.getElementById('status');
+        group.style.display = hasTask ? 'block' : 'none';
+        status.required = hasTask;
+        if (!hasTask) status.value = '';
+      }
+
+      function lockScreen(title, message) {
+        document.getElementById('entryForm')
+          .querySelectorAll('input, select, textarea, button')
+          .forEach(function (el) { el.disabled = true; });
+        document.getElementById('overlayTitle').textContent = title;
+        document.getElementById('overlayMsg').textContent = message;
+        document.getElementById('blackoutOverlay').classList.add('active');
+      }
+
+      async function postToScript(payload) {
+        const res = await fetch(SCRIPT_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload)
+        });
+        return res.json();
+      }
+
+      document.getElementById('name').addEventListener('change', function () {
+        document.getElementById('password').value = '';
+        lockReportFields('', false);
+      });
+
+      document.getElementById('password').addEventListener('input', function () {
+        if (isUnlocked) {
+          lockReportFields('', false);
+        }
+      });
+
+      document.getElementById('password').addEventListener('keydown', function (e) {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          document.getElementById('unlockBtn').click();
+        }
+      });
+
+      document.getElementById('unlockBtn').addEventListener('click', async function () {
+        const selectedName = document.getElementById('name').value;
+        const pin = document.getElementById('password').value.trim();
+
+        if (!/^\d{4}$/.test(pin)) {
+          lockReportFields('Please enter a 4-digit password.', true);
+          return;
+        }
+
+        const unlockBtn = document.getElementById('unlockBtn');
+        unlockBtn.disabled = true;
+        unlockBtn.textContent = 'Checking...';
+        lockReportFields('', false);
+
+        try {
+          const result = await postToScript({ action: 'verify', name: selectedName, password: pin });
+          if (result.ok) {
+            isUnlocked = true;
+            verifiedPin = pin;
+            document.getElementById('reportBodyGroup').style.display = 'block';
+            const msgEl = document.getElementById('authMsg');
+            msgEl.textContent = 'Unlocked for ' + selectedName + '.';
+            msgEl.className = 'auth-msg ok';
+          } else {
+            lockReportFields(result.error || 'Invalid password.', true);
+          }
+        } catch (err) {
+          lockReportFields('Could not reach server. Check your deployment access.', true);
+        }
+
+        unlockBtn.disabled = false;
+        unlockBtn.textContent = 'Unlock Form';
+      });
+
+      document.getElementById('checkOutEnable').addEventListener('change', syncCheckout);
+      document.getElementById('tasksInput').addEventListener('input', syncStatus);
+
+      document.getElementById('entryForm').addEventListener('submit', async function (e) {
+        e.preventDefault();
+
+        const password = document.getElementById('password').value.trim();
+        if (!isUnlocked || password !== verifiedPin) {
+          lockReportFields('Please unlock the form with your 4-digit password first.', true);
+          return;
+        }
+
+        const tasks = document.getElementById('tasksInput').value.trim();
+        let status = document.getElementById('status').value;
+
+        if (tasks) {
+          if (!status || status === NO_TASK) {
+            alert('Please select the status of your task.');
+            return;
+          }
+        } else {
+          status = NO_TASK;
+        }
+
+        const checkOutOn = document.getElementById('checkOutEnable').checked;
+
+        const btn = document.getElementById('submitBtn');
+        btn.disabled = true;
+        btn.textContent = 'Submitting...';
+
+        const payload = {
+          action: 'submit',
+          name: document.getElementById('name').value,
+          password: password,
+          date: document.getElementById('date').value,
+          checkIn: document.getElementById('checkInClock').value,
+          checkOut: checkOutOn ? document.getElementById('checkOutClock').value : '',
+          tasks: tasks || 'None',
+          status: status,
+          report: document.getElementById('report').value.trim()
+        };
+
+        try {
+          const result = await postToScript(payload);
+          if (result.ok) {
+            lockScreen('Entry Submitted', result.message || 'Your report has been added.');
+          } else {
+            btn.disabled = false;
+            btn.textContent = 'Add to Doc';
+            alert('Error: ' + (result.error || 'Submission failed.'));
+          }
+        } catch (err) {
+          btn.disabled = false;
+          btn.textContent = 'Add to Doc';
+          alert('Could not reach server. Please check the Google Doc before retrying.');
+        }
+      });
+
+      setToday();
+      syncCheckout();
+      syncStatus();
+    </script>
+  </body>
+</html>
